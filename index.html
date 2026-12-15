@@ -486,5 +486,825 @@
     .qr-box {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
- 
+      justify-content: center;      
+      padding: 10px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      min-width: 188px;
+      min-height: 188px;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      display: block;
+      width: 168px !important;
+      height: 168px !important;
+    }
+
+    .qr-fallback {
+      font-size: 0.85rem;
+      color: #475569;
+      max-width: 220px;
+    }
+
+    .qr-card-guide {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .qr-card-url {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #475569;
+      word-break: break-all;
+    }
+
+    body.theme-hc .qr-card-url {
+      color: #000000;
+    }
+
+    footer {
+      border-top: 2px solid var(--border);
+      background: var(--surface);
+      padding: 22px 16px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      button {
+        width: 100%;
+      }
+      .btn-row button {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .skip-link,
+      header.site-header,
+      .player-bar,
+      .topic-list,
+      .qr-section h2,
+      .qr-desc,
+      .qr-controls,
+      #btn-print-qr,
+      footer {
+        display: none !important;
+      }
+      main {
+        padding: 0 !important;
+      }
+      .qr-section {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .print-card-wrap {
+        margin: 0 !important;
+      }
+      .qr-sample-card {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へスキップ</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge teal" id="region-badge">🌊 大分県（おおいたけん）向け</span>
+        <span class="badge" id="nankai-badge">🛡️ 南海トラフ地震 そなえガイド</span>
+      </div>
+      <h1 id="page-title">おおいた なんかいトラフ ぼうさい おとガイド</h1>
+      <p class="lead" id="page-lead">
+        QRコードから開いた画面で、南海トラフ地震にそなえるポイントを音声で聞けます。目の見えにくい方、小さな子ども、視覚に障害のある方も使いやすいやさしい設計です。
+      </p>
+
+      <section class="toolbar" aria-label="表示と読み上げの設定">
+        <div class="control-group">
+          <span class="control-label" id="label-mode">よみかた・モード</span>
+          <div class="btn-row" role="group" aria-labelledby="label-mode">
+            <button type="button" id="mode-easy" aria-pressed="true">やさしい・ふりがな</button>
+            <button type="button" id="mode-adult" aria-pressed="false">おとな・かんじあり</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="label-theme">しろ／こん ⇔ きいろ／くろ</span>
+          <div class="btn-row" role="group" aria-labelledby="label-theme">
+            <button type="button" id="theme-normal" aria-pressed="true">あたたかい色</button>
+            <button type="button" id="theme-hc" aria-pressed="false">きいろ／くろ</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="label-font">もじの大きさ</span>
+          <div class="btn-row" role="group" aria-labelledby="label-font">
+            <button type="button" data-font="1" aria-pressed="true">ふつう</button>
+            <button type="button" data-font="1.25" aria-pressed="false">おおきい</button>
+            <button type="button" data-font="1.5" aria-pressed="false">とてもおおきい</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label" id="label-rate">よみあげのはやさ</span>
+          <div class="btn-row" role="group" aria-labelledby="label-rate">
+            <button type="button" data-rate="0.8" aria-pressed="false">ゆっくり</button>
+            <button type="button" data-rate="1.0" aria-pressed="true">ふつう</button>
+            <button type="button" data-rate="1.2" aria-pressed="false">すこしはやい</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="container">
+      <section class="player-bar" aria-label="音声再生コントロール">
+        <div class="player-status" aria-live="polite">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">じゅんびが できました。ボタンを押すと 音声が 流れます。</span>
+        </div>
+        <div class="player-actions">
+          <button type="button" class="btn-primary" id="btn-play-intro">▶ さいしょの せつめいを きく</button>
+          <button type="button" id="btn-play-all">▶ ぜんぶ よみあげる</button>
+          <button type="button" class="btn-stop" id="btn-stop">■ とめる</button>
+        </div>
+        <p class="support-note" id="speech-support-note"></p>
+      </section>
+
+      <section aria-label="南海トラフ地震の防災テーマ一覧">
+        <div class="topic-list" id="topic-list"></div>
+      </section>
+
+      <section class="qr-section" aria-labelledby="qr-heading">
+        <h2 id="qr-heading">🖨️ 印刷用QRコード見本カード</h2>
+        <p class="qr-desc" id="qr-desc">
+          公開したURLとテーマを選ぶと、スマホのカメラで読み取れるQRコード見本カードを作れます。
+        </p>
+
+        <div class="qr-controls">
+          <div class="field-group">
+            <label for="qr-url-input" id="label-qr-url">公開するURL</label>
+            <input type="url" id="qr-url-input" value="https://oita2026.github.io/oita-nankaitorahhu-bosai/" />
+          </div>
+
+          <div class="field-group">
+            <label for="qr-topic-select" id="label-qr-topic">QRでひらくテーマ</label>
+            <select id="qr-topic-select">
+              <option value="">ぜんぶ（トップページ）</option>
+              <option value="#topic-nankai-first-step">1. ゆれと つなみの 初動</option>
+              <option value="#topic-nankai-waves">2. 第2波・第3波と もどらない注意</option>
+              <option value="#topic-nankai-evac-kit">3. 避難所・持ち出し品・備蓄</option>
+              <option value="#topic-nankai-lifeline">4. 停電・断水・連絡の くふう</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="print-card-wrap">
+          <div class="qr-sample-card" id="qr-sample-card">
+            <span class="qr-card-badge" id="qr-card-badge">大分県・南海トラフ音声ガイド</span>
+            <h3 class="qr-card-title" id="qr-card-title">おおいた なんかいトラフ ぼうさい おとガイド</h3>
+            <p class="qr-card-topic" id="qr-card-topic">テーマ：ぜんぶ（トップページ）</p>
+            <div class="qr-box" id="qr-canvas-wrap" aria-label="QRコード画像"></div>
+            <p class="qr-card-guide" id="qr-card-guide">
+              スマホのカメラで よみとって、画面の 再生ボタンを押すと 音声が 流れます。
+            </p>
+            <p class="qr-card-url" id="qr-card-url"></p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-warm" id="btn-print-qr">🖨️ この見本カードを印刷する</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p id="footer-note">
+        ※このページは 学習・試作用の サンプルです。ほんとうに 逃げる ときや 最新の 情報は、大分県や お住まいの 市町村の 公式案内、テレビ・ラジオ、防災行政無線などを 見て ください。あぶない ときは 119ばん（しょうぼう・きゅうきゅう）や 110ばん（けいさつ）に 電話して ください。
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const UI_TEXT = {
+      easy: {
+        regionBadge: "🌊 大分県（おおいたけん）向け",
+        nankaiBadge: "🛡️ 南海トラフ地震 そなえガイド",
+        pageTitle: "おおいた なんかいトラフ ぼうさい おとガイド",
+        pageLead: "QRコードから開いた画面で、南海トラフ地震にそなえるポイントを音声で聞けます。目の見えにくい方、小さな子ども、視覚に障害のある方も使いやすいやさしい設計です。",
+        labelMode: "よみかた・モード",
+        labelTheme: "しろ／こん ⇔ きいろ／くろ",
+        labelFont: "もじの大きさ",
+        labelRate: "よみあげのはやさ",
+        themeNormal: "あたたかい色",
+        themeHc: "きいろ／くろ",
+        playIntro: "▶ さいしょの せつめいを きく",
+        playAll: "▶ ぜんぶ よみあげる",
+        stop: "■ とめる",
+        readTopic: "🔊 この テーマを よみあげる",
+        ready: "じゅんびが できました。ボタンを押すと 音声が 流れます。",
+        stopped: "よみあげを とめました。",
+        speakingPrefix: "よみあげちゅう：",
+        finished: "よみあげが おわりました。",
+        unsupported: "お使いの端末やブラウザでは 音声よみあげ機能が 使えない場合があります。画面の文字を 読むか、別のブラウザで おためしください。",
+        footerNote: "※このページは 学習・試作用の サンプルです。ほんとうに 逃げる ときや 最新の 情報は、大分県や お住まいの 市町村の 公式案内、テレビ・ラジオ、防災行政無線などを 見て ください。あぶない ときは 119ばん（しょうぼう・きゅうきゅう）や 110ばん（けいさつ）に 電話して ください。",
+        introTitle: "さいしょの せつめい",
+        introSpeech: "おおいた なんかいトラフ ぼうさい おとガイドへ ようこそ。南海トラフ地震では、大分県の 海や 川の ちかくで 津波に 早く そなえる ことが 大切です。聞きたい テーマの ボタンを押して ください。",
+        qrHeading: "🖨️ 印刷用QRコード見本カード",
+        qrDesc: "公開したURLと テーマを 選ぶと、スマホの カメラで よみとれる QRコード見本カードを 作れます。",
+        labelQrUrl: "公開するURL",
+        labelQrTopic: "QRでひらくテーマ",
+        qrCardBadge: "大分県・南海トラフ音声ガイド（やさしい・ふりがな）",
+        qrCardGuide: "スマホの カメラで よみとって、画面の 再生ボタンを おすと 音声が 流れます。",
+        printQr: "🖨️ この見本カードを印刷する",
+        topicPrefix: "テーマ：",
+        qrOfflineNote: "QRコードを表示するには インターネット接続が必要です。下のURLを確認してください。"
+      },
+      adult: {
+        regionBadge: "🌊 大分県向け",
+        nankaiBadge: "🛡️ 南海トラフ地震 防災ガイド",
+        pageTitle: "大分 南海トラフ防災音声ガイド",
+        pageLead: "QRコードから開いた画面で、南海トラフ地震への備えと避難のポイントを音声で確認できます。高齢者・弱視・視覚障害のある方・お子さまなど、どなたでも使いやすい設計です。",
+        labelMode: "表示モード",
+        labelTheme: "配色切替",
+        labelFont: "文字サイズ",
+        labelRate: "読み上げ速度",
+        themeNormal: "あたたかい配色",
+        themeHc: "きいろ／くろ",
+        playIntro: "▶ はじめの案内を聞く",
+        playAll: "▶ すべて読み上げる",
+        stop: "■ 停止する",
+        readTopic: "🔊 この項目を読み上げる",
+        ready: "準備が完了しました。ボタンを押すと音声が流れます。",
+        stopped: "読み上げを停止しました。",
+        speakingPrefix: "読み上げ中：",
+        finished: "読み上げが完了しました。",
+        unsupported: "お使いの端末またはブラウザでは音声読み上げ（SpeechSynthesis）が利用できない場合があります。画面表示をご確認いただくか、対応ブラウザでお試しください。",
+        footerNote: "※本ページは学習・試作用のサンプルです。実際の避難行動や最新の気象警報・津波情報・避難所情報は、大分県および各市町村の公式発表、テレビ・ラジオ、防災行政無線等をご確認ください。緊急時は119番（消防・救急）または110番（警察）へ通報してください。",
+        introTitle: "はじめの案内",
+        introSpeech: "大分南海トラフ防災音声ガイドです。南海トラフ地震に備え、大分県における揺れへの対応、津波避難の初動、第2波・第3波への注意、避難所・備蓄・連絡のポイントを音声で確認できます。聞きたい項目のボタンを押してください。",
+        qrHeading: "🖨️ 印刷用QRコード見本カード",
+        qrDesc: "公開URLと対象項目を選択すると、スマートフォン等で読み取れる印刷用QRコード見本カードをプレビューして印刷できます。",
+        labelQrUrl: "公開するURL",
+        labelQrTopic: "QRで開く項目",
+        qrCardBadge: "大分県・南海トラフ音声ガイド（おとな・かんじあり）",
+        qrCardGuide: "スマートフォン等でQRコードを読み取り、画面の再生ボタンを押すと音声案内が始まります。",
+        printQr: "🖨️ この見本カードを印刷する",
+        topicPrefix: "対象項目：",
+        qrOfflineNote: "QRコード生成ライブラリの読み込みにはインターネット接続が必要です。記載のURLをご確認ください。"
+      }
+    };
+
+    const TOPICS = [
+      {
+        id: "topic-nankai-first-step",
+        icon: "🌊",
+        tag: { easy: "いちばんだいじ", adult: "初動・津波" },
+        anchorLabel: "#topic-nankai-first-step",
+        featured: false,
+        easy: {
+          num: "テーマ 1",
+          title: "ゆれと つなみの 初動（まず どう 逃げる？）",
+          body: "南海トラフ地震では、大きな ゆれの あとに 津波が くる ことがあります。まずは 頭と 体を まもり、海や 川の ちかくに いる ときは、ゆれが おさまる 前や ゆれが 小さくても、すぐ 高い ところへ 逃げます。",
+          points: [
+            "まずは 頭を まもり、ゆれが ひとだんらく したら すぐ 動きだす",
+            "海や 川の ちかくでは、高台や 津波避難ビル・高い 建物へ すぐ 逃げる",
+            "「まだ 大丈夫かも」と 思わずに、迷わず 高い ところへ いく"
+          ],
+          speech: "テーマ1、ゆれと つなみの 初動。南海トラフ地震では、大きな ゆれの あとに 津波が くる ことがあります。まずは 頭と 体を まもり、海や 川の ちかくに いる ときは、ゆれが おさまる 前や ゆれが 小さくても、すぐ 高い ところへ 逃げてください。"
+        },
+        adult: {
+          num: "項目 1",
+          title: "揺れへの対応と津波避難の初動",
+          body: "南海トラフ地震では強い揺れや長い揺れが観測されるおそれがあり、沿岸部や河口付近では津波への迅速な避難が不可欠です。落下物から身を守り、沿岸・河川付近では揺れが収まる前や比較的弱い揺れであっても高台や高い建物へ避難してください。",
+          points: [
+            "家具・落下物から頭部と身体を守り、身の安全を確保する",
+            "沿岸部・河口・河川沿いでは、高台・津波避難ビル・頑丈な高い建物へ速やかに避難する",
+            "「様子を見る」「荷物をまとめる」で避難を遅らせない"
+          ],
+          speech: "項目1、揺れへの対応と津波避難の初動。南海トラフ地震では沿岸部や河口付近での津波避難が重要です。身を守ったうえで、海や川の近くにいる場合は揺れが収まる前や弱い揺れでも高台や高い建物へ速やかに避難してください。"
+        }
+      },
+      {
+        id: "topic-nankai-waves",
+        icon: "⚠️",
+        tag: { easy: "きをつけて", adult: "継続・注意" },
+        anchorLabel: "#topic-nankai-waves",
+        featured: false,
+        easy: {
+          num: "テーマ 2",
+          title: "第2波・第3波と「もどらない」注意",
+          body: "津波は 1回 きた あとにも、もっと 高い 波が 来る ことが あります。「注意報だから 大丈夫」「水が ひいたから 安心」と 思って もどると とても あぶないです。",
+          points: [
+            "津波は 何度も おしよせるので、警報や 注意報が 解除される までは もどらない",
+            "「津波注意報」でも 強い 流れや 低い ところの 浸水に 気をつける",
+            "テレビ・ラジオや 市町村の 公式情報で 最新の 情報を 聞く"
+          ],
+          speech: "テーマ2、第2波・第3波と もどらない注意。津波は 1回 きた あとにも、もっと 高い 波が 来る ことが あります。警報や 注意報が 解除される までは、家や 元の 場所へ もどらないで ください。"
+        },
+        adult: {
+          num: "項目 2",
+          title: "第2波・第3波への警戒と「避難場所から戻らない」徹底",
+          body: "津波は第1波より第2波・第3波の方が大きくなるケースがあり、長時間にわたって繰り返し襲来することがあります。警報・注意報が解除されるまでは高台や避難場所にとどまり、安全な場所へ戻らないでください。",
+          points: [
+            "津波警報・大津波警報・津波注意報が解除されるまで避難を継続する",
+            "水位が下がったように見えても引き波や次の波に警戒する",
+            "自治体・気象庁・放送などの公式情報を確認し、デマや不確かな情報に惑わされない"
+          ],
+          speech: "項目2、第2波・第3波への警戒と避難場所から戻らない徹底。津波は繰り返し襲来し、後から大きな波が来ることもあります。警報や注意報が解除されるまでは避難場所から戻らないでください。"
+        }
+      },
+      {
+        id: "topic-nankai-evac-kit",
+        icon: "🎒",
+        tag: { easy: "たいせつな そなえ", adult: "重点ガイド" },
+        anchorLabel: "#topic-nankai-evac-kit",
+        featured: true,
+        easy: {
+          num: "テーマ 3【たいせつな そなえ】",
+          title: "ひなんじょの さがしかた・もちだしひん・そなえ",
+          body: "ふだんから、ちかくの 避難場所や 避難所を 家族や 周りの 人と いっしょに 確認して おきます。めがねや くすり、水や 懐中電灯など、自分に 必要な ものを まとめて おくと 安心です。",
+          points: [
+            "【避難所の さがしかた】お住まいの 市町村の ハザードマップや 防災マップ、公式の 防災情報で、津波や 大雨に 合った 避難場所・避難所を 確認する",
+            "【非常持ち出し品】飲料水、非常食、常備薬・お薬手帳、めがね・補聴器、懐中電灯、モバイルバッテリー、保険証や 身分証の ひかえなど",
+            "【ふだんの そなえ】数日分の 水や 食料、ラジオ、歩きやすい 靴や 杖など 自分の 体に 合った どうぐを 用意して おく"
+          ],
+          speech: "テーマ3、たいせつな そなえ、ひなんじょの さがしかた・もちだしひん・そなえ。ふだんから、お住まいの 市町村の ハザードマップや 防災マップで、ちかくの 避難場所や 避難所を 確認して おきましょう。非常持ち出し品には、飲料水や 非常食、いつも 飲む くすり、めがねや 補聴器、懐中電灯、モバイルバッテリー などを まとめて おきます。"
+        },
+        adult: {
+          num: "項目 3【重点ガイド】",
+          title: "避難所の探し方・非常持ち出し品・日常備蓄",
+          body: "南海トラフ地震に備え、平時から自宅や職場・外出先周辺の指定緊急避難場所や指定避難所を確認しておきましょう。ご自身の健康状態や障害特性に合わせた非常持ち出し品と、数日〜1週間目安の備蓄を整えることが重要です。",
+          points: [
+            "【避難所の探し方】大分県や各市町村のハザードマップ・防災マップ・公式防災情報で、津波・土砂・洪水など災害種別ごとの避難先を確認する",
+            "【非常持ち出し品】飲料水、非常食、常備薬・お薬手帳、眼鏡・補聴器、懐中電灯・ヘッドライト、携帯ラジオ、モバイルバッテリー、現金・身分証の写し",
+            "【日常の備蓄・体制】水・食料の日常備蓄（ローリングストック）、衛生用品、歩きやすい靴や白杖・補助具の点検、家族・支援者との連携"
+          ],
+          speech: "項目3、重点ガイド、避難所の探し方・非常持ち出し品・日常備蓄。平時から大分県や各市町村のハザードマップや防災マップで、災害種別に応じた避難場所や避難所を確認しておきましょう。非常持ち出し品には、飲料水や非常食、常備薬、お薬手帳、眼鏡や補聴器、懐中電灯、モバイルバッテリーなどを備えます。"
+        }
+      },
+      {
+        id: "topic-nankai-lifeline",
+        icon: "🔦",
+        tag: { easy: "くらしかた", adult: "生活・連絡" },
+        anchorLabel: "#topic-nankai-lifeline",
+        featured: false,
+        easy: {
+          num: "テーマ 4",
+          title: "停電・断水・連絡が つながりにくい ときの くふう",
+          body: "大きな 地震の あとは、電気が 消えたり、水が 出なく なったり、電話や ネットが つながりにくかったり します。あわてずに 動ける ように、ふだんから 話し合って おきます。",
+          points: [
+            "夜や 暗い 部屋では、足もとを 照らす ライトや 懐中電灯を 近くに 置く",
+            "家族や 支援者と「どこに 集まるか」「どうやって 連絡するか」を 決めて おく",
+            "災害用伝言ダイヤル（171）や 災害用伝言板などの 使い方も 家族で ためして おく"
+          ],
+          speech: "テーマ4、停電・断水・連絡が つながりにくい ときの くふう。大きな 地震の あとは、電気が 消えたり、水が 出なく なったり、連絡が つながりにくかったり します。ライトを 近くに 置き、家族や 支援者と 連絡方法を 決めて おきましょう。"
+        },
+        adult: {
+          num: "項目 4",
+          title: "停電・断水・通信混雑時の連絡と生活の工夫",
+          body: "大規模地震の発生直後は、停電や断水、通信回線の混雑・障害が起こりやすくなります。夜間や暗所での安全確保とあわせ、家族や近隣・支援者と連絡手段や集合目安を事前に共有しておきましょう。",
+          points: [
+            "停電に備え、枕元や動線上に懐中電灯・ランタンと予備電池・バッテリーを配置する",
+            "電話がつながりにくい場合に備え、災害用伝言ダイヤル（171）やWeb171、SNS等の代替手段を確認する",
+            "断水に備えた飲料水・生活用水の確保と、衛生管理（ウェットティッシュ・携帯トイレ等）を整える"
+          ],
+          speech: "項目4、停電・断水・通信混雑時の連絡と生活の工夫。大規模地震の発生後は停電や断水、通信の混雑が起きやすくなります。照明や備蓄を確保し、家族や支援者との連絡手段を事前に確認しておきましょう。"
+        }
+      }
+    ];
+
+    const state = {
+      mode: "easy",
+      highContrast: false,
+      fontScale: 1,
+      rate: 1.0,
+      selectedId: null,
+      queue: [],
+      isSpeaking: false,
+      qrBaseUrl: "https://oita2026.github.io/oita-nankaitorahhu-bosai/",
+      qrHash: ""
+    };
+
+    const el = {
+      regionBadge: document.getElementById("region-badge"),
+      nankaiBadge: document.getElementById("nankai-badge"),
+      pageTitle: document.getElementById("page-title"),
+      pageLead: document.getElementById("page-lead"),
+      labelMode: document.getElementById("label-mode"),
+      labelTheme: document.getElementById("label-theme"),
+      labelFont: document.getElementById("label-font"),
+      labelRate: document.getElementById("label-rate"),
+      modeEasy: document.getElementById("mode-easy"),
+      modeAdult: document.getElementById("mode-adult"),
+      themeNormal: document.getElementById("theme-normal"),
+      themeHc: document.getElementById("theme-hc"),
+      btnPlayIntro: document.getElementById("btn-play-intro"),
+      btnPlayAll: document.getElementById("btn-play-all"),
+      btnStop: document.getElementById("btn-stop"),
+      statusDot: document.getElementById("status-dot"),
+      statusText: document.getElementById("status-text"),
+      speechNote: document.getElementById("speech-support-note"),
+      topicList: document.getElementById("topic-list"),
+      qrHeading: document.getElementById("qr-heading"),
+      qrDesc: document.getElementById("qr-desc"),
+      labelQrUrl: document.getElementById("label-qr-url"),
+      labelQrTopic: document.getElementById("label-qr-topic"),
+      qrUrlInput: document.getElementById("qr-url-input"),
+      qrTopicSelect: document.getElementById("qr-topic-select"),
+      qrCardBadge: document.getElementById("qr-card-badge"),
+      qrCardTitle: document.getElementById("qr-card-title"),
+      qrCardTopic: document.getElementById("qr-card-topic"),
+      qrCanvasWrap: document.getElementById("qr-canvas-wrap"),
+      qrCardGuide: document.getElementById("qr-card-guide"),
+      qrCardUrl: document.getElementById("qr-card-url"),
+      btnPrintQr: document.getElementById("btn-print-qr"),
+      footerNote: document.getElementById("footer-note")
+    };
+
+    const hasSpeech = typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+
+    function renderRealQr(targetUrl) {
+      const t = UI_TEXT[state.mode];
+      el.qrCanvasWrap.innerHTML = "";
+
+      if (typeof window.QRCode === "function") {
+        try {
+          new window.QRCode(el.qrCanvasWrap, {
+            text: targetUrl,
+            width: 168,
+            height: 168,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: window.QRCode.CorrectLevel.M
+          });
+          return;
+        } catch (_) {}
+      }
+
+      const p = document.createElement("p");
+      p.className = "qr-fallback";
+      p.textContent = t.qrOfflineNote;
+      el.qrCanvasWrap.appendChild(p);
+    }
+
+    function updateQrCard() {
+      const t = UI_TEXT[state.mode];
+      const rawUrl = (state.qrBaseUrl || "").trim() || "https://oita2026.github.io/oita-nankaitorahhu-bosai/";
+      const cleanBase = rawUrl.replace(/#.*$/, "");
+      const fullUrl = cleanBase + (state.qrHash || "");
+
+      const selectedOption = el.qrTopicSelect.options[el.qrTopicSelect.selectedIndex];
+      const topicLabel = selectedOption ? selectedOption.textContent : "";
+
+      el.qrCardBadge.textContent = t.qrCardBadge;
+      el.qrCardTitle.textContent = t.pageTitle;
+      el.qrCardTopic.textContent = `${t.topicPrefix}${topicLabel}`;
+      el.qrCardGuide.textContent = t.qrCardGuide;
+      el.qrCardUrl.textContent = fullUrl;
+      renderRealQr(fullUrl);
+    }
+
+    function setStatus(text, speaking) {
+      el.statusText.textContent = text;
+      el.statusDot.classList.toggle("speaking", Boolean(speaking));
+    }
+
+    function stopSpeech(updateMessage = true) {
+      state.queue = [];
+      state.isSpeaking = false;
+      if (hasSpeech) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      if (updateMessage) {
+        setStatus(UI_TEXT[state.mode].stopped, false);
+      }
+    }
+
+        function pickJapaneseVoice() {
+      if (!hasSpeech) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ja")) || null;
+    }
+
+    function speakQueue(items) {
+      if (!hasSpeech) {
+        setStatus(UI_TEXT[state.mode].unsupported, false);
+        return;
+      }
+      stopSpeech(false);
+      state.queue = items.slice();
+      playNextInQueue();
+    }
+
+    function playNextInQueue() {
+      if (!state.queue.length) {
+        state.isSpeaking = false;
+        setStatus(UI_TEXT[state.mode].finished, false);
+        return;
+      }
+
+      const current = state.queue.shift();
+      const utter = new SpeechSynthesisUtterance(current.text);
+      utter.lang = "ja-JP";
+      utter.rate = state.rate;
+
+      const jaVoice = pickJapaneseVoice();
+      if (jaVoice) {
+        utter.voice = jaVoice;
+      }
+
+      utter.onstart = () => {
+        state.isSpeaking = true;
+        setStatus(`${UI_TEXT[state.mode].speakingPrefix}${current.label}`, true);
+      };
+
+      utter.onend = () => {
+        playNextInQueue();
+      };
+
+      utter.onerror = () => {
+        if (state.queue.length > 0) {
+          playNextInQueue();
+        } else {
+          state.isSpeaking = false;
+          setStatus(UI_TEXT[state.mode].unsupported, false);
+        }
+      };
+
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        state.isSpeaking = false;
+        setStatus(UI_TEXT[state.mode].unsupported, false);
+      }
+    }
+
+    function renderTopics() {
+      const t = UI_TEXT[state.mode];
+      el.topicList.innerHTML = "";
+
+      TOPICS.forEach((topic) => {
+        const content = topic[state.mode];
+        const article = document.createElement("article");
+        article.className = "topic-card" +
+          (topic.featured ? " is-featured" : "") +
+          (state.selectedId === topic.id ? " is-selected" : "");
+        article.id = topic.id;
+
+        const header = document.createElement("div");
+        header.className = "topic-header";
+
+        const titleWrap = document.createElement("div");
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "topic-meta";
+
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "topic-icon";
+        iconSpan.setAttribute("aria-hidden", "true");
+        iconSpan.textContent = topic.icon;
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "topic-num";
+        numSpan.textContent = content.num;
+
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "topic-tag";
+        tagSpan.textContent = topic.tag[state.mode];
+
+        metaDiv.appendChild(iconSpan);
+        metaDiv.appendChild(numSpan);
+        metaDiv.appendChild(tagSpan);
+
+        const h2 = document.createElement("h2");
+        h2.className = "topic-title";
+        h2.textContent = content.title;
+
+        titleWrap.appendChild(metaDiv);
+        titleWrap.appendChild(h2);
+        header.appendChild(titleWrap);
+
+        const bodyP = document.createElement("p");
+        bodyP.className = "topic-body";
+        bodyP.textContent = content.body;
+
+        const ul = document.createElement("ul");
+        ul.className = "checklist";
+        content.points.forEach((pt) => {
+          const li = document.createElement("li");
+          li.textContent = pt;
+          ul.appendChild(li);
+        });
+                const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "btn-primary";
+        readBtn.textContent = t.readTopic;
+        readBtn.addEventListener("click", () => {
+          state.selectedId = topic.id;
+          renderTopics();
+          speakQueue([{ label: content.title, text: content.speech }]);
+        });
+
+        const anchorSpan = document.createElement("span");
+        anchorSpan.className = "anchor-note";
+        anchorSpan.textContent = `QRリンク用：${topic.anchorLabel}`;
+
+        actions.appendChild(readBtn);
+        actions.appendChild(anchorSpan);
+
+        article.appendChild(header);
+        article.appendChild(bodyP);
+        article.appendChild(ul);
+        article.appendChild(actions);
+
+        el.topicList.appendChild(article);
+      });
+    }
+
+    function applyUI() {
+      const t = UI_TEXT[state.mode];
+
+      el.regionBadge.textContent = t.regionBadge;
+      el.nankaiBadge.textContent = t.nankaiBadge;
+      el.pageTitle.textContent = t.pageTitle;
+      el.pageLead.textContent = t.pageLead;
+      el.labelMode.textContent = t.labelMode;
+      el.labelTheme.textContent = t.labelTheme;
+      el.labelFont.textContent = t.labelFont;
+      el.labelRate.textContent = t.labelRate;
+
+      el.themeNormal.textContent = t.themeNormal;
+      el.themeHc.textContent = t.themeHc;
+
+      el.btnPlayIntro.textContent = t.playIntro;
+      el.btnPlayAll.textContent = t.playAll;
+      el.btnStop.textContent = t.stop;
+      el.footerNote.textContent = t.footerNote;
+
+      el.qrHeading.textContent = t.qrHeading;
+      el.qrDesc.textContent = t.qrDesc;
+      el.labelQrUrl.textContent = t.labelQrUrl;
+      el.labelQrTopic.textContent = t.labelQrTopic;
+      el.btnPrintQr.textContent = t.printQr;
+
+      el.modeEasy.setAttribute("aria-pressed", String(state.mode === "easy"));
+      el.modeAdult.setAttribute("aria-pressed", String(state.mode === "adult"));
+
+      document.body.classList.toggle("theme-hc", state.highContrast);
+      el.themeNormal.setAttribute("aria-pressed", String(!state.highContrast));
+      el.themeHc.setAttribute("aria-pressed", String(state.highContrast));
+
+      document.documentElement.style.setProperty("--font-scale", String(state.fontScale));
+      document.querySelectorAll("[data-font]").forEach((btn) => {
+        const val = Number(btn.getAttribute("data-font"));
+        btn.setAttribute("aria-pressed", String(val === state.fontScale));
+      });
+
+      document.querySelectorAll("[data-rate]").forEach((btn) => {
+        const val = Number(btn.getAttribute("data-rate"));
+        btn.setAttribute("aria-pressed", String(val === state.rate));
+      });
+
+      if (!hasSpeech) {
+        el.speechNote.textContent = t.unsupported;
+      } else {
+        el.speechNote.textContent = "";
+      }
+
+      if (!state.isSpeaking) {
+        setStatus(t.ready, false);
+      }
+
+      renderTopics();
+      updateQrCard();
+    }
+
+    function syncHashTopic() {
+      const hash = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+      if (!hash) return;
+      const found = TOPICS.find((item) => item.id === hash);
+      if (found) {
+        state.selectedId = found.id;
+        state.qrHash = `#${found.id}`;
+        el.qrTopicSelect.value = state.qrHash;
+        TOPICS.sort((a, b) => (a.id === found.id ? -1 : b.id === found.id ? 1 : 0));
+      }
+    }
+
+    el.modeEasy.addEventListener("click", () => {
+      state.mode = "easy";
+      applyUI();
+    });
+
+    el.modeAdult.addEventListener("click", () => {
+      state.mode = "adult";
+      applyUI();
+    });
+
+    el.themeNormal.addEventListener("click", () => {
+      state.highContrast = false;
+      applyUI();
+    });
+
+    el.themeHc.addEventListener("click", () => {
+      state.highContrast = true;
+      applyUI();
+    });
+
+    document.querySelectorAll("[data-font]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.fontScale = Number(btn.getAttribute("data-font")) || 1;
+        applyUI();
+      });
+    });
+
+    document.querySelectorAll("[data-rate]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.rate = Number(btn.getAttribute("data-rate")) || 1.0;
+        applyUI();
+      });
+    });
+
+    el.btnPlayIntro.addEventListener("click", () => {
+      const t = UI_TEXT[state.mode];
+      speakQueue([{ label: t.introTitle, text: t.introSpeech }]);
+    });
+
+    el.btnPlayAll.addEventListener("click", () => {
+      const t = UI_TEXT[state.mode];
+      const items = [
+        { label: t.introTitle, text: t.introSpeech },
+        ...TOPICS.map((topic) => ({
+          label: topic[state.mode].title,
+          text: topic[state.mode].speech
+        }))
+      ];
+      speakQueue(items);
+    });
+
+    el.btnStop.addEventListener("click", () => {
+      stopSpeech(true);
+    });
+
+    el.qrUrlInput.addEventListener("input", () => {
+      state.qrBaseUrl = el.qrUrlInput.value;
+      updateQrCard();
+    });
+
+    el.qrTopicSelect.addEventListener("change", () => {
+      state.qrHash = el.qrTopicSelect.value;
+      updateQrCard();
+    });
+
+    el.btnPrintQr.addEventListener("click", () => {
+      updateQrCard();
+      window.print();
+    });
+
+    if (hasSpeech && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = () => {
+        pickJapaneseVoice();
+      };
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateQrCard();
+    });
+
+    window.addEventListener("hashchange", () => {
+      syncHashTopic();
+      applyUI();
+    });
+
+    syncHashTopic();
+    applyUI();
+  </script>
+</body>
+</html>
