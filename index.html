@@ -663,7 +663,7 @@
         <div class="qr-controls">
           <div class="field-group">
             <label for="qr-url-input" id="label-qr-url">公開するURL</label>
-            <input type="url" id="qr-url-input" value="https://oita2026.github.io/oita-nankaitorahhu-bosai/" />
+            <input type="url" id="qr-url-input" value="https://oita2026.github.io/oita-nankaitorahu-bosai/" />
           </div>
 
           <div class="field-group">
@@ -903,7 +903,7 @@
       selectedId: null,
       queue: [],
       isSpeaking: false,
-      qrBaseUrl: "https://oita2026.github.io/oita-nankaitorahhu-bosai/",
+      qrBaseUrl: "https://oita2026.github.io/oita-nankaitorahu-bosai/",
       qrHash: ""
     };
 
@@ -971,7 +971,7 @@
 
     function updateQrCard() {
       const t = UI_TEXT[state.mode];
-      const rawUrl = (state.qrBaseUrl || "").trim() || "https://oita2026.github.io/oita-nankaitorahhu-bosai/";
+      const rawUrl = (state.qrBaseUrl || "").trim() || "https://oita2026.github.io/oita-nankaitorahu-bosai/";
       const cleanBase = rawUrl.replace(/#.*$/, "");
       const fullUrl = cleanBase + (state.qrHash || "");
 
